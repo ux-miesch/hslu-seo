@@ -282,7 +282,7 @@ td.rule-cell{color:#777;font-size:11px;}
 
 <script>
 const VERSION='260520-0930';
-const API = "https://hslu-seo-audit.onrender.com";
+const API = "http://localhost:8000";
 
 const _projectSlug = new URLSearchParams(window.location.search).get("project") || null;
 const _urlToken    = new URLSearchParams(window.location.search).get("token")   || null;
@@ -396,8 +396,8 @@ function _showNoAccess() {
 }
 let _all = [];
 let _filter = "all";
-let _sortCol = "last_seen";
-let _sortDir = "desc";
+let _sortCol = "word";
+let _sortDir = "asc";
 let _offset  = 0;
 const PAGE_SIZE = 50;
 
@@ -450,6 +450,10 @@ async function load() {
     // Deep-Link: filter=all erzwingen wenn word-Parameter gesetzt
     const _deepWord = new URLSearchParams(window.location.search).get("word");
     if (_deepWord) setFilter("all");
+    if (_deepWord) {
+      const wordIdx = sorted(_all).findIndex(c => c.word === _deepWord);
+      if (wordIdx !== -1) _offset = Math.floor(wordIdx / PAGE_SIZE) * PAGE_SIZE;
+    }
     render();
     if (_deepWord) {
       const row = document.querySelector(`tr[data-word="${CSS.escape(_deepWord)}"]`);
@@ -802,7 +806,7 @@ document.getElementById("footer-ts").textContent = "Beta · v" + VERSION;
 </div>
 <script>
 (function() {
-  const API_FEEDBACK = (typeof API !== 'undefined' ? API : (typeof API_URL !== 'undefined' ? API_URL : 'https://hslu-seo-audit.onrender.com'));
+  const API_FEEDBACK = (typeof API !== 'undefined' ? API : (typeof API_URL !== 'undefined' ? API_URL : 'http://localhost:8000'));
   function openFeedbackModal() {
     const m = document.getElementById('feedback-modal');
     m.style.display = 'flex';
